@@ -1,0 +1,18 @@
+{
+  "name": "flex-proxy",
+  "version": "1.0.0",
+  "description": "Flex - a fast UV proxy by Finlay",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.5",
+    "@mercuryworkshop/bare-mux": "^2.0.4",
+    "@tomphttp/bare-server-node": "^2.0.3",
+    "express": "^4.19.2"
+  }
+}

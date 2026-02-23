@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Flex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --fg: #f0f0f0;
+      --muted: #404040;
+      --accent: #f0f0f0;
+      --border: #1a1a1a;
+      --input-bg: #111;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* subtle noise texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* ── Wordmark ── */
+    .wordmark {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(4rem, 15vw, 9rem);
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      color: var(--fg);
+      line-height: 1;
+      margin-bottom: 6px;
+      animation: fadeUp .6s ease both;
+    }
+
+    .byline {
+      font-size: .8rem;
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 64px;
+      animation: fadeUp .6s .1s ease both;
+    }
+
+    /* ── Input ── */
+    .input-wrap {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      animation: fadeUp .6s .2s ease both;
+    }
+
+    .url-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--fg);
+      padding: 16px 56px 16px 20px;
+      font-size: 14px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      outline: none;
+      transition: border-color .2s;
+      letter-spacing: .01em;
+    }
+    .url-input::placeholder {
+      color: var(--muted);
+    }
+    .url-input:focus {
+      border-color: #333;
+    }
+
+    .go-btn {
+      position: absolute;
+      right: 4px; top: 50%;
+      transform: translateY(-50%);
+      background: var(--fg);
+      border: none;
+      border-radius: 2px;
+      color: var(--bg);
+      width: 40px; height: 32px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: opacity .15s;
+    }
+    .go-btn:hover { opacity: .8; }
+
+    /* ── Quick links ── */
+    .links {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 480px;
+      animation: fadeUp .6s .3s ease both;
+    }
+
+    .link {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      transition: color .15s, border-color .15s;
+      cursor: pointer;
+    }
+    .link:hover {
+      color: var(--fg);
+      border-color: #333;
+    }
+
+    /* ── Status ── */
+    .status {
+      position: fixed;
+      bottom: 24px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .05em;
+      animation: fadeUp .6s .4s ease both;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Loading state ── */
+    .url-input.loading {
+      opacity: .5;
+      pointer-events: none;
+    }
+    .go-btn.loading {
+      opacity: .5;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="wordmark">flex</div>
+  <div class="byline">By Finlay</div>
+
+  <div class="input-wrap">
+    <input
+      class="url-input"
+      id="urlInput"
+      type="text"
+      placeholder="enter a url..."
+      autocomplete="off"
+      spellcheck="false"
+      autofocus
+    />
+    <button class="go-btn" id="goBtn" onclick="handleGo()">↗</button>
+  </div>
+
+  <div class="links">
+    <span class="link" onclick="navigate('https://youtube.com')">youtube</span>
+    <span class="link" onclick="navigate('https://wikipedia.org')">wikipedia</span>
+    <span class="link" onclick="navigate('https://github.com')">github</span>
+    <span class="link" onclick="navigate('https://reddit.com')">reddit</span>
+    <span class="link" onclick="navigate('https://coolmathgames.com')">coolmathgames</span>
+    <span class="link" onclick="navigate('https://crazygames.com')">crazygames</span>
+    <span class="link" onclick="navigate('https://bbc.com/news')">bbc news</span>
+    <span class="link" onclick="navigate('https://duckduckgo.com')">duckduckgo</span>
+  </div>
+
+</div>
+
+<div class="status" id="status">ready</div>
+
+<!-- UV scripts -->
+<script src="/uv/uv.bundle.js"></script>
+<script src="/uv/uv.config.js"></script>
+<script src="/register-sw.js"></script>
+
+<script>
+  function handleGo() {
+    const val = document.getElementById('urlInput').value.trim();
+    if (!val) return;
+    setLoading(true);
+    navigate(val);
+  }
+
+  function setLoading(on) {
+    document.getElementById('urlInput').classList.toggle('loading', on);
+    document.getElementById('goBtn').classList.toggle('loading', on);
+    document.getElementById('status').textContent = on ? 'connecting...' : 'ready';
+  }
+
+  document.getElementById('urlInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleGo();
+  });
+</script>
+
+</body>
+</html>
